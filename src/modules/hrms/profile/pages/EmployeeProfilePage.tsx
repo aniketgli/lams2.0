@@ -29,7 +29,7 @@ import { useSession } from '../../../../auth/SessionContext';
 import { MultiSelectFilter, matchesMultiSelect } from '../../../../shared/components/MultiSelectFilter';
 import { AppSelect } from '../../../../shared/components/AppSelect';
 import { AppDatePicker } from '../../../../shared/components/AppDatePicker';
-import { api } from '../../../../shared/services/api';
+import { MASTERS_CHANGED_EVENT, announceMastersChanged, api } from '../../../../shared/services/api';
 import { LeaveGroupRecord, leaveGroupApi } from '../../leave/leaveApi';
 import { User as UserIcon, Briefcase, Edit3, Check, X, Shield, KeyRound, UserCheck, UserX, Trash2, Plus, ArrowLeftRight, ArrowUp, ArrowDown, ArrowUpDown, RefreshCw, UserPlus, Upload, Eye, EyeOff, GraduationCap, BookOpen, Microscope, Building2, Award, Sparkles, LayoutGrid, List } from 'lucide-react';
 import { RoleMatrixTable } from '../../master/components/RoleMatrixTable';
@@ -308,6 +308,18 @@ export const EmployeeProfilePage: React.FC<EmployeeProfilePageProps> = ({ initia
     return users.filter((u) => u.id === currentUser.id);
   }, [currentUser, users, isAdmin, isAudit, isManager, isEmployeeManager, moduleTypeCodes]);
 
+  // Department / Project filter: the departments and projects of the employees in view (PMS project staff have a
+  // project, others a department), each with its count; the master lists keep their order first.
+  const departmentFilterOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const u of accessibleProfiles) {
+      const d = String(u.department ?? '').trim();
+      if (d) counts.set(d, (counts.get(d) ?? 0) + 1);
+    }
+    const known = [...departmentsMaster, ...(masterOptions.projects ?? []).map((r) => r.name)];
+    const ordered = [...known.filter((d) => counts.has(d)), ...[...counts.keys()].filter((d) => !known.includes(d)).sort((a, b) => a.localeCompare(b))];
+    return [...new Set(ordered)].map((d) => ({ label: d, value: d, count: counts.get(d) }));
+  }, [accessibleProfiles, departmentsMaster, masterOptions.projects]);
   // Dynamic Designations List
   const designationsList = useMemo(() => {
     return Array.from(new Set(accessibleProfiles.map((u) => u.designation).filter(Boolean))).sort();
@@ -572,6 +584,9 @@ export const EmployeeProfilePage: React.FC<EmployeeProfilePageProps> = ({ initia
 
   // Modals and Toasts State
   const [isCreatingUser, setIsCreatingUser] = useState(false);
+  // The form's dropdowns (projects, designations, leave groups, shifts …) are reloaded each time it opens, so a
+  // change made in a master since the page was opened shows up.
+  useEffect(() => { if (isCreatingUser) announceMastersChanged(); }, [isCreatingUser]);
   const [newUserForm, setNewUserForm] = useState({
     name: '',
     suffix: '' as string,
@@ -625,8 +640,10 @@ export const EmployeeProfilePage: React.FC<EmployeeProfilePageProps> = ({ initia
   const [leaveGroups, setLeaveGroups] = useState<LeaveGroupRecord[]>([]);
   useEffect(() => {
     let active = true;
-    leaveGroupApi.list().then((r) => { if (active) setLeaveGroups(r.groups); }).catch(() => undefined);
-    return () => { active = false; };
+    const load = () => leaveGroupApi.list().then((r) => { if (active) setLeaveGroups(r.groups); }).catch(() => undefined);
+    void load();
+    window.addEventListener(MASTERS_CHANGED_EVENT, load);
+    return () => { active = false; window.removeEventListener(MASTERS_CHANGED_EVENT, load); };
   }, []);
   // Allowed email domains come from the server's sign-in rules.
   const [emailDomains, setEmailDomains] = useState<string[]>(['wii.gov.in', 'edu.wii.gov.in']);
@@ -1608,10 +1625,10 @@ export const EmployeeProfilePage: React.FC<EmployeeProfilePageProps> = ({ initia
               options={designationsList.map((desig) => ({ label: desig, value: desig }))}
               />,
               <MultiSelectFilter key="department"
-              label="Department"
+              label={isPms ? 'Department / Project' : 'Department'}
               selectedValues={selectedDepartmentFilter}
               onChange={setSelectedDepartmentFilter}
-              options={departmentsMaster.map((dept) => ({ label: dept, value: dept }))}
+              options={departmentFilterOptions}
               />,
               !isManager && <MultiSelectFilter key="manager"
               label="Reporting Manager"

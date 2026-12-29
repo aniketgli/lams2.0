@@ -120,6 +120,19 @@ async function main(): Promise<void> {
     header && newButton > 0 && sidebar > 0 && roleName > 0 && portalName > 0 && leaveLink > 0 && errors.length === 0 && d.url().endsWith('/pms/employees'),
     header ? `button ${newButton}, sidebar ${sidebar}, role ${roleName}, portal ${portalName}, leave ${leaveLink}, errors ${errors.join(' | ')}, url ${d.url()}` : (await d.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300));
   if (process.env.SCREENSHOT_DIR) await d.screenshot({ path: `${process.env.SCREENSHOT_DIR}/pms-employees.png`, fullPage: true }).catch(() => undefined);
+  // Filters work from the keyboard; PMS has one Department / Project filter.
+  const deptProject = await d.getByRole('button', { name: /^Department \/ Project: All$/ }).count();
+  const statusButton = d.getByRole('button', { name: /^Status: All$/ }).first();
+  await statusButton.focus().catch(() => undefined);
+  for (const key of ['Enter', 'ArrowDown', 'Enter', 'Escape']) { await d.keyboard.press(key); await d.waitForTimeout(150); }
+  const statusAfter = await d.getByRole('button', { name: /^Status: Active$/ }).count();
+  const focusBack = await d.evaluate(() => (document.activeElement?.textContent ?? '').trim());
+  check('Filters: one "Department / Project" filter in PMS; a filter is opened, moved through and chosen with the keyboard (Enter, ↓, Enter, Esc)',
+    deptProject > 0 && statusAfter > 0 && /^Status: Active/.test(focusBack) && errors.length === 0,
+    `dept/project ${deptProject}, status ${statusAfter}, focus "${focusBack.slice(0, 40)}", errors ${errors.join(' | ')}`);
+  await d.getByRole('button', { name: /^Status: Active$/ }).first().click().catch(() => undefined);
+  await d.getByRole('button', { name: /reset to all/i }).first().click().catch(() => undefined);
+  await d.keyboard.press('Escape');
   await d.goto(`${BASE}/pms/dashboard`);
   await d.waitForTimeout(2500);
   await d.goto(`${BASE}/pms/attendance`);
@@ -135,6 +148,14 @@ async function main(): Promise<void> {
   }
   const formOpen = await d.getByText('Sanctioned amount (₹)').count();
   check('PMS Projects: the RC office sees "New project" and the project form opens', newProject && formOpen > 0 && errors.length === 0, `button ${newProject}, form ${formOpen}, errors ${errors.join(' | ')}`);
+  // A form dropdown from the keyboard: Enter opens, ↓ moves, Enter chooses and closes.
+  const category = d.getByRole('button', { name: /choose the category/i }).first();
+  await category.focus().catch(() => undefined);
+  for (const key of ['Enter', 'ArrowDown', 'ArrowDown', 'Enter']) { await d.keyboard.press(key); await d.waitForTimeout(150); }
+  const categoryChosen = await d.getByRole('button', { name: /choose the category/i }).count();
+  const listOpen = await d.getByRole('listbox').count();
+  check('Form dropdowns work from the keyboard (Enter opens, ↓ moves, Enter chooses and closes)', formOpen > 0 && categoryChosen === 0 && listOpen === 0,
+    `still placeholder ${categoryChosen}, open lists ${listOpen}`);
   // A project's workspace: Details & documents, Employees, Funds, Activities open without errors.
   await d.evaluate(async () => {
     await fetch('/api/pms/projects', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ title: 'CI Browser Project' }) });
