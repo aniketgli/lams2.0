@@ -27,6 +27,15 @@ ok "Gopi linked by the short form (G.V. Gopi)" "$(q "SELECT COUNT(*) FROM projec
 ok "Krishnamurthy Ramesh -> K. Ramesh, Ramesh Chinnasamy -> C. Ramesh" "$(q "SELECT CONCAT((SELECT COUNT(*) FROM projects p JOIN users u ON u.id = p.pi_user_id WHERE u.biometric_id = '9103'), '/', (SELECT COUNT(*) FROM projects p JOIN users u ON u.id = p.pi_user_id WHERE u.biometric_id = '9104'))")" "4/2"
 ok "Ramesh T matches no one: the name from the list is kept, not linked" "$(q "SELECT CONCAT(COUNT(*), '/', SUM(pi_user_id IS NULL)) FROM projects WHERE name = 'CoE-HWC'")" "1/1"
 ok "a title that came twice: the second PI is the Co-PI" "$(q "SELECT COUNT(*) FROM project_co_pis c JOIN projects p ON p.id = c.project_id JOIN users u ON u.id = c.user_id WHERE u.biometric_id = '9105' AND p.name LIKE 'Cumulative Impact Assessment Study on Wildlife%'")" "1"
+# Linking the PIs still only a name: an employee added later ("Ramesh T") is linked; linked PIs stay.
+linked_before=$(q "SELECT COUNT(*) FROM projects WHERE pi_user_id IS NOT NULL")
+$M -e "INSERT IGNORE INTO users (biometric_id, name, email, password_hash, status, valid_upto) VALUES ('9106', 'Ramesh T', 'ci.pi6@wii.gov.in', 'x', 'active', '2099-12-31')" 2>/dev/null
+mysql -h127.0.0.1 -uroot -proot "$DB" < scripts/sql/data/pms_projects_link_pis.sql 2>&1 | grep -v "Using a password"
+ok "link PIs: CoE-HWC is now linked to the employee Ramesh T (B.I. 9106)" "$(q "SELECT u.biometric_id FROM projects p JOIN users u ON u.id = p.pi_user_id WHERE p.name = 'CoE-HWC'")" "9106"
+ok "link PIs: one more project linked, none unlinked or changed" "$(q "SELECT COUNT(*) FROM projects WHERE pi_user_id IS NOT NULL")" "$((linked_before + 1))"
+mysql -h127.0.0.1 -uroot -proot "$DB" < scripts/sql/data/pms_projects_link_pis.sql > /dev/null 2>&1
+ok "link PIs: a second run changes nothing" "$(q "SELECT COUNT(*) FROM projects WHERE pi_user_id IS NOT NULL")" "$((linked_before + 1))"
+
 # The code fix: projects with ".0" codes (as the first version gave) become WII-PRJ-NNNN; a clash stops it.
 $M -e "INSERT INTO projects (name, code, stage, status) VALUES ('CI Code Fix A', 'WII-PRJ-901.0', 'ongoing', 'ACTIVE'), ('CI Code Fix B', 'WII-PRJ-902.0', 'ongoing', 'ACTIVE')" 2>/dev/null
 mysql -h127.0.0.1 -uroot -proot "$DB" < scripts/sql/data/pms_projects_fix_codes.sql 2>&1 | grep -v "Using a password"

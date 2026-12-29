@@ -85,16 +85,16 @@ export const ProjectsPage: React.FC = () => {
     ) },
     { key: 'pi', header: 'PI & funding agency', sortValue: (p) => p.piName ?? '', render: (p) => (
       <div className="text-xs">
-        <div className="font-semibold text-slate-900">{p.piName ?? '—'}</div>
+        <div className="font-semibold text-slate-900">{p.piName ?? '—'}{p.pi ? <span className="font-normal text-slate-500"> (B.I. {p.pi.biometricId})</span> : null}</div>
         {p.coPis.length > 0 && <div className="text-slate-500">Co-PI: {p.coPis.map((c) => c.name).join(', ')}</div>}
         <div className="text-primary">{p.fundingAgency ?? '—'}</div>
       </div>
     ) },
-    { key: 'amount', header: 'Sanctioned', align: 'right', sortValue: (p) => p.sanctionedAmount ?? 0, render: (p) => <span className="font-semibold">{formatRupees(p.sanctionedAmount)}</span> },
-    { key: 'duration', header: 'Duration', sortValue: (p) => p.startDate ?? '', render: (p) => (
+    { key: 'amount', header: 'Sanctioned', align: 'right', width: '120px', sortValue: (p) => p.sanctionedAmount ?? 0, render: (p) => <span className="font-semibold">{formatRupees(p.sanctionedAmount)}</span> },
+    { key: 'duration', header: 'Duration', width: '110px', sortValue: (p) => p.startDate ?? '', render: (p) => (
       <div className="text-[11px] font-mono text-slate-700">{formatDay(p.startDate)}<div className="text-slate-400">to</div>{formatDay(p.endDate)}</div>
     ) },
-    { key: 'stage', header: 'Stage', sortValue: (p) => p.stageLabel, render: (p) => <StageBadge stage={p.stage} label={p.stageLabel} /> },
+    { key: 'stage', header: 'Stage', width: '120px', sortValue: (p) => p.stageLabel, render: (p) => <StageBadge stage={p.stage} label={p.stageLabel} /> },
   ];
 
   const exportHeaders = ['Code', 'Title', 'Category', 'Funding agency', 'Scheme', 'Sanction order', 'Sanction date', 'Sanctioned (₹)', 'Start', 'End', 'PI', 'Co-PIs', 'Department', 'Stage'];
