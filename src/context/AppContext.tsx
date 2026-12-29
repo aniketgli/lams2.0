@@ -60,7 +60,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const isAuthenticated = sessionStatus === 'signedIn' && Boolean(session) && !session?.mustChangePassword;
 
   // All dropdown masters come from one server call (/api/hrms/masters/options),
-  // reloaded whenever any master changes (MASTERS_CHANGED_EVENT).
+  // reloaded whenever any master changes (MASTERS_CHANGED_EVENT, raised after every master change and when a
+  // form opens) and when the user comes back to the tab.
   const [masterOptions, setMasterOptions] = useState<MasterOptions>({});
   useEffect(() => {
     if (!isAuthenticated || !session?.activeModule) return;
@@ -78,9 +79,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     void loadMasters();
     window.addEventListener(MASTERS_CHANGED_EVENT, loadMasters);
+    // Changes made by someone else (or in another tab) arrive when the user comes back to this tab.
+    let lastFocusLoad = Date.now();
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastFocusLoad < 15_000) return;
+      lastFocusLoad = Date.now();
+      void loadMasters();
+    };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
     return () => {
       cancelled = true;
       window.removeEventListener(MASTERS_CHANGED_EVENT, loadMasters);
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
     };
   }, [isAuthenticated, session?.activeModule, session?.activeRole]);
 

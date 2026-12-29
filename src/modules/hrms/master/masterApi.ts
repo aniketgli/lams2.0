@@ -185,11 +185,8 @@ export const organizationApi = {
     api<OrganizationSettings>('/hrms/organization', { method: 'PUT', body: input }),
 };
 
-/** Tells the rest of the app (AppContext, open forms) that master data changed. */
-export const MASTERS_CHANGED_EVENT = 'hrms:masters-changed';
-export function announceMastersChanged() {
-  window.dispatchEvent(new Event(MASTERS_CHANGED_EVENT));
-}
+/** Master data changed: every dropdown reloads (raised by api() itself after a change; see services/api.ts). */
+export { MASTERS_CHANGED_EVENT, announceMastersChanged } from '../../../shared/services/api';
 
 // ---- Notification CC / BCC recipients -------------------------------------------
 

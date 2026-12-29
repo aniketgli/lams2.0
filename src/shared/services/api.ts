@@ -110,6 +110,17 @@ export interface ApiOptions {
   passive?: boolean;
 }
 
+/**
+ * Tells the rest of the app (AppContext, open forms) that master data changed, so every dropdown reloads its list.
+ * Raised by api() after any successful change to master data (Master Settings, leave types / groups, shifts,
+ * projects, funding agencies …), whichever screen made it; forms also reload when they open.
+ */
+export const MASTERS_CHANGED_EVENT = 'hrms:masters-changed';
+const MASTER_DATA_PATH = /^\/api\/(hrms\/(masters|leave-types|leave-groups|shifts|organization)|pms\/(projects|funding-agencies))(\/|\?|$)/;
+export function announceMastersChanged() {
+  window.dispatchEvent(new Event(MASTERS_CHANGED_EVENT));
+}
+
 export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
   const { method = 'GET', body, signal, passive = false } = options;
   const fullPath = path.startsWith('/api') ? path : `/api${path}`;
@@ -138,5 +149,6 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
     const message = (data && (data.message || data.error)) || `Request failed (${response.status}).`;
     throw new ApiError(response.status, message, data?.code, data?.details);
   }
+  if (method !== 'GET' && MASTER_DATA_PATH.test(fullPath)) announceMastersChanged();
   return data as T;
 }

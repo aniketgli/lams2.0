@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check, Search, X } from 'lucide-react';
+import { useListKeyboard } from '../hooks/useListKeyboard';
 
 export interface FilterOption {
   label: string;
@@ -56,6 +57,9 @@ export const MultiSelectFilter: React.FC<MultiSelectFilterProps> = ({
   } | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listId = React.useId();
 
   const computePopoverCoords = useCallback(() => {
     if (!dropdownRef.current) return null;
@@ -188,6 +192,20 @@ export const MultiSelectFilter: React.FC<MultiSelectFilterProps> = ({
     }
   };
 
+  // Keyboard: the list is "All" (index 0) and then the shown options.
+  const keys = useListKeyboard({
+    isOpen,
+    count: filteredOptions.length + 1,
+    labels: [allLabel, ...filteredOptions.map((o) => o.label)],
+    startIndex: isAllSelected ? 0 : Math.max(0, filteredOptions.findIndex((o) => selectedValues.includes(o.value)) + 1),
+    open: () => { if (!isOpen) handleToggle(); },
+    close: () => setIsOpen(false),
+    choose: (i) => handleToggleOption(i === 0 ? 'all' : filteredOptions[i - 1]?.value ?? 'all'),
+    closeOnChoose: single,
+    triggerRef,
+    listRef,
+  });
+
   const handleSelectAll = () => {
     onChange(['all']);
   };
@@ -208,8 +226,13 @@ export const MultiSelectFilter: React.FC<MultiSelectFilterProps> = ({
     <div className={`relative w-full ${className}`} ref={dropdownRef}>
       {/* Trigger Button */}
       <button
+        ref={triggerRef}
         type="button"
         onClick={handleToggle}
+        onKeyDown={keys.onTriggerKeyDown}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? listId : undefined}
         className={`w-full bg-white hover:bg-slate-50 border ${
           isOpen
             ? 'border-blue-600 ring-2 ring-blue-600/20 bg-blue-50/10'
@@ -287,6 +310,9 @@ export const MultiSelectFilter: React.FC<MultiSelectFilterProps> = ({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={placeholder || `Search ${label.toLowerCase()}...`}
+                  autoFocus
+                  aria-controls={listId}
+                  aria-activedescendant={keys.active >= 0 ? `${listId}-${keys.active}` : undefined}
                   className="w-full pl-8 pr-7 py-1.5 bg-slate-50/80 border border-slate-200/90 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
                 />
                 {searchTerm && (
@@ -302,16 +328,22 @@ export const MultiSelectFilter: React.FC<MultiSelectFilterProps> = ({
             )}
 
             {/* Options List */}
-            <div className="max-h-60 overflow-y-auto space-y-0.5 pr-1 text-xs">
+            <div ref={listRef} id={listId} role="listbox" aria-multiselectable={!single || undefined} className="max-h-60 overflow-y-auto space-y-0.5 pr-1 text-xs">
               {/* Uniform 'All' Option (Checkbox on LEFT) */}
               <button
                 type="button"
+                id={`${listId}-0`}
+                role="option"
+                aria-selected={isAllSelected}
+                tabIndex={-1}
+                data-list-index={0}
+                onMouseEnter={() => keys.setActive(0)}
                 onClick={() => handleToggleOption('all')}
                 className={`w-full text-left px-2.5 py-1.5 rounded-xl font-medium flex items-center cursor-pointer transition-all ${
                   isAllSelected
                     ? 'bg-blue-50/90 text-blue-950 font-semibold'
                     : 'hover:bg-slate-50 text-slate-700'
-                }`}
+                } ${keys.active === 0 ? 'ring-2 ring-blue-500/40' : ''}`}
               >
                 <div
                   className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-2.5 transition-all ${
@@ -332,18 +364,25 @@ export const MultiSelectFilter: React.FC<MultiSelectFilterProps> = ({
                   No matching results
                 </div>
               ) : (
-                filteredOptions.map((opt) => {
+                filteredOptions.map((opt, i) => {
                   const isSelected = !isAllSelected && selectedValues.includes(opt.value);
+                  const index = i + 1;
                   return (
                     <button
                       key={opt.value}
                       type="button"
+                      id={`${listId}-${index}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      tabIndex={-1}
+                      data-list-index={index}
+                      onMouseEnter={() => keys.setActive(index)}
                       onClick={() => handleToggleOption(opt.value)}
                       className={`w-full text-left px-2.5 py-1.5 rounded-xl font-medium flex items-center cursor-pointer transition-all ${
                         isSelected
                           ? 'bg-blue-50/90 text-blue-950 font-semibold'
                           : 'hover:bg-slate-50 text-slate-700'
-                      }`}
+                      } ${keys.active === index ? 'ring-2 ring-blue-500/40' : ''}`}
                     >
                       <div
                         className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-2.5 transition-all ${

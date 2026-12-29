@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check, Search, X } from 'lucide-react';
+import { useListKeyboard } from '../hooks/useListKeyboard';
 
 export interface AppSelectOption {
   label: string;
@@ -64,6 +65,8 @@ export const AppSelect: React.FC<AppSelectProps> = ({
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listId = React.useId();
 
   const normalizedOptions: AppSelectOption[] = options.map((opt) =>
     typeof opt === 'string' ? { label: opt, value: opt } : opt
@@ -191,6 +194,20 @@ export const AppSelect: React.FC<AppSelectProps> = ({
     );
   });
 
+  const openList = () => { if (!isOpen) handleToggle(); };
+  const keys = useListKeyboard({
+    isOpen,
+    count: filteredOptions.length,
+    labels: filteredOptions.map((o) => o.label),
+    startIndex: filteredOptions.findIndex((o) => o.value === value),
+    open: openList,
+    close: () => setIsOpen(false),
+    choose: (i) => { const opt = filteredOptions[i]; if (opt) onChange(opt.value); },
+    closeOnChoose: true,
+    triggerRef: buttonRef,
+    listRef,
+  });
+
   return (
     <div className={`relative inline-block w-full select-none ${className}`}>
       <button
@@ -198,6 +215,10 @@ export const AppSelect: React.FC<AppSelectProps> = ({
         type="button"
         disabled={disabled}
         onClick={handleToggle}
+        onKeyDown={keys.onTriggerKeyDown}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? listId : undefined}
         className={`w-full ${sizeClasses} bg-white hover:bg-slate-50 border ${
           isOpen
             ? 'border-blue-600 ring-2 ring-blue-600/20 bg-blue-50/10'
@@ -244,6 +265,8 @@ export const AppSelect: React.FC<AppSelectProps> = ({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   autoFocus
+                  aria-controls={listId}
+                  aria-activedescendant={keys.active >= 0 ? `${listId}-${keys.active}` : undefined}
                   className="w-full h-7 pl-8 pr-7 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                 />
                 {searchTerm && (
@@ -259,6 +282,9 @@ export const AppSelect: React.FC<AppSelectProps> = ({
             )}
 
             <div
+              ref={listRef}
+              id={listId}
+              role="listbox"
               style={{ maxHeight: `${coords.maxHeight - (showSearch ? 45 : 12)}px` }}
               className="overflow-y-auto space-y-0.5 no-scrollbar py-0.5 flex-1"
             >
@@ -271,19 +297,29 @@ export const AppSelect: React.FC<AppSelectProps> = ({
                   No matching options
                 </div>
               ) : (
-                filteredOptions.map((opt) => {
+                filteredOptions.map((opt, index) => {
                   const isSelected = opt.value === value;
+                  const isActive = index === keys.active;
                   return (
                     <button
                       type="button"
                       key={opt.value}
+                      id={`${listId}-${index}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      tabIndex={-1}
+                      data-list-index={index}
+                      onMouseEnter={() => keys.setActive(index)}
                       onClick={() => {
                         onChange(opt.value);
                         setIsOpen(false);
+                        buttonRef.current?.focus();
                       }}
                       className={`w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center justify-between text-left ${
                         isSelected
-                          ? 'bg-blue-600 text-white font-bold shadow-2xs'
+                          ? `bg-blue-600 text-white font-bold shadow-2xs ${isActive ? 'ring-2 ring-blue-300' : ''}`
+                          : isActive
+                          ? 'bg-blue-50 text-blue-900'
                           : 'text-slate-700 hover:bg-blue-50 hover:text-blue-900'
                       }`}
                     >

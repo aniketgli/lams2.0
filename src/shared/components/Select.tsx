@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Check, Search, X, Loader2 } from 'lucide-react';
+import { useListKeyboard } from '../hooks/useListKeyboard';
 export interface SelectOption {
   label: string;
   value: string;
@@ -79,6 +80,8 @@ export const Select: React.FC<SelectProps> = ({
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listId = React.useId();
 
   const normalizedOptions: SelectOption[] = options.map((opt) =>
     typeof opt === 'string' ? { label: opt, value: opt } : opt
@@ -218,6 +221,20 @@ export const Select: React.FC<SelectProps> = ({
     }
   };
 
+  const keys = useListKeyboard({
+    isOpen,
+    count: filteredOptions.length,
+    labels: filteredOptions.map((o) => o.label),
+    startIndex: filteredOptions.findIndex((o) => selectedValues.includes(o.value)),
+    open: () => { if (!isOpen) handleToggle(); },
+    close: () => setIsOpen(false),
+    choose: (i) => { const opt = filteredOptions[i]; if (opt && !opt.disabled) handleToggleOption(opt.value); },
+    closeOnChoose: !isMulti,
+    isDisabled: (i) => Boolean(filteredOptions[i]?.disabled),
+    triggerRef: buttonRef,
+    listRef,
+  });
+
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     onChange(isMulti ? [] : '');
@@ -247,6 +264,10 @@ export const Select: React.FC<SelectProps> = ({
           type="button"
           disabled={disabled || loading}
           onClick={handleToggle}
+          onKeyDown={keys.onTriggerKeyDown}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? listId : undefined}
           className={`w-full bg-white border flex items-center justify-between transition-all outline-none font-medium text-slate-900 shadow-2xs select-none cursor-pointer disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 ${
             hasError
               ? 'border-rose-400 focus:border-rose-600 focus:ring-2 focus:ring-rose-500/20 bg-rose-50/20'
@@ -323,6 +344,8 @@ export const Select: React.FC<SelectProps> = ({
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     autoFocus
+                    aria-controls={listId}
+                    aria-activedescendant={keys.active >= 0 ? `${listId}-${keys.active}` : undefined}
                     className="w-full h-7 pl-8 pr-7 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                   />
                   {searchTerm && (
@@ -338,6 +361,10 @@ export const Select: React.FC<SelectProps> = ({
               )}
 
               <div
+                ref={listRef}
+                id={listId}
+                role="listbox"
+                aria-multiselectable={isMulti || undefined}
                 style={{ maxHeight: `${coords.maxHeight - (showSearch ? 45 : 12)}px` }}
                 className="overflow-y-auto space-y-0.5 no-scrollbar py-0.5 flex-1"
               >
@@ -350,17 +377,27 @@ export const Select: React.FC<SelectProps> = ({
                     No matching options
                   </div>
                 ) : (
-                  filteredOptions.map((opt) => {
+                  filteredOptions.map((opt, index) => {
                     const isSelected = selectedValues.includes(opt.value);
+                    const isActive = index === keys.active;
                     return (
                       <button
                         type="button"
                         key={opt.value}
+                        id={`${listId}-${index}`}
+                        role="option"
+                        aria-selected={isSelected}
+                        aria-disabled={opt.disabled || undefined}
+                        tabIndex={-1}
+                        data-list-index={index}
                         disabled={opt.disabled}
-                        onClick={() => handleToggleOption(opt.value)}
+                        onMouseEnter={() => keys.setActive(index)}
+                        onClick={() => { handleToggleOption(opt.value); if (!isMulti) buttonRef.current?.focus(); }}
                         className={`w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer flex items-center justify-between text-left disabled:opacity-40 disabled:cursor-not-allowed ${
                           isSelected
-                            ? 'bg-primary text-white font-bold shadow-2xs'
+                            ? `bg-primary text-white font-bold shadow-2xs ${isActive ? 'ring-2 ring-primary/40' : ''}`
+                            : isActive
+                            ? 'bg-primary-subtle text-primary'
                             : 'text-slate-700 hover:bg-primary-subtle hover:text-primary'
                         }`}
                       >
