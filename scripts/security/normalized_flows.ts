@@ -135,6 +135,14 @@ async function main(): Promise<void> {
       `${put.status} ${put.status === 200 ? JSON.stringify([after?.employeeTypes, after?.purposes]) : put.text.slice(0, 200)}`);
   }
 
+  // ---- Leave quota import file -----------------------------------------------------------------
+  const tpl = await req('GET', '/api/hrms/leave/balances/import/template?year=2026&cycle=all');
+  const coffReview = await req('POST', '/api/hrms/leave/balances/import/review', { strategy: 'set', csv: 'Biometric_ID,Name,Leave_Year,Leave_Code,Total_Quota\n1001,Anyone,CY 2026,C-OFF,2' });
+  check('Leave import file: Name after Biometric_ID, no comp off rows; a C-OFF row is refused',
+    tpl.status === 200 && JSON.stringify((tpl.body?.headers ?? []).slice(0, 2)) === '["Biometric_ID","Name"]' && !(tpl.body?.rows ?? []).some((r: any[]) => String(r[3]).toUpperCase() === 'C-OFF')
+    && coffReview.status === 200 && coffReview.body?.summary?.errors === 1 && /comp off/i.test(String(coffReview.body?.rows?.[0]?.error ?? '')),
+    `${tpl.status} ${JSON.stringify(tpl.body?.headers ?? null)} · ${coffReview.status} ${JSON.stringify(coffReview.body?.rows?.[0] ?? coffReview.text.slice(0, 120))}`);
+
   // ---- Report schedules -----------------------------------------------------------------------
   const sched = await req('GET', '/api/hrms/reports/schedules');
   const old = (sched.body?.schedules ?? []).find((s: any) => s.name === 'CI report');

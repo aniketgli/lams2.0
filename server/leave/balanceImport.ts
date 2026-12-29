@@ -9,10 +9,12 @@ import {
   BALANCE_KEY, type Employee, type Policy, type Viewer, balanceAsOn, balanceOf, creditedQuota, cycleLabel, daysFrom, eligibilityProblem, listBalances, loadEmployee, loadPolicy, missingTable, num, writeGrant,
 } from './requests';
 import { canManageBalances } from '../lib/roles';
+import { COMP_OFF_CODE } from './compOffRules';
 
 /**
- * Leave quota import (administrator / Leave Balance Manager). A CSV with Biometric_ID, Leave_Year (CY 2026 / FY 2026-27),
- * Leave_Code, Total_Quota and, optionally, As_On sets, adds to or deducts from the balance of the leave year named in each row.
+ * Leave quota import (administrator / Leave Balance Manager). A CSV with Biometric_ID, (Name, only to read the file),
+ * Leave_Year (CY 2026 / FY 2026-27), Leave_Code, Total_Quota and, optionally, As_On sets, adds to or deducts from the
+ * balance of the leave year named in each row. Comp off (C-OFF) is not imported: it comes from the holiday punches.
  * "Set" makes it the balance as on As_On (default today): leaves before that date are already in it and are not deducted
  * again. "Add" / "Deduct" keep the date already stored. The browser first asks for a review (nothing is
  * written); importing re-checks every row on the server and writes all of them in one transaction, or
@@ -25,6 +27,10 @@ export const MAX_IMPORT_ROWS = 3000;
 export const IMPORT_HEADERS = ['Biometric_ID', 'Leave_Year', 'Leave_Code', 'Total_Quota'] as const;
 /** Optional column: the date the balance is set as on (DD-MM-YYYY or YYYY-MM-DD; empty = today). */
 export const AS_ON_HEADER = 'As_On';
+/** The employee's name, after Biometric_ID in the template: only for reading the file, the import goes by Biometric_ID. */
+export const NAME_HEADER = 'Name';
+/** Comp off is not imported: its balance comes from the holiday / weekend punches (compOff.ts). */
+const NOT_IMPORTED = new Set([COMP_OFF_CODE.toUpperCase()]);
 
 /** "31-01-2026", "31/01/2026" or "2026-01-31" → "2026-01-31"; '' when empty; null when it is not a date. */
 export function parseAsOn(text: string): string | null | '' {
@@ -140,6 +146,7 @@ async function plan(q: Q, input: { strategy: ImportStrategy; csv: string }, scop
     if (!person) { fail(`No active employee has the Biometric_ID ${biometricId}.`); continue; }
     if (scope && !scope.has(String(person.id))) { fail(`${person.name} (${biometricId}) belongs to the other module (HRMS / PMS).`); continue; }
     row.employee = person.name;
+    if (NOT_IMPORTED.has(leaveCode.toUpperCase())) { fail('Comp off is not imported: its balance comes from the punches on holidays / weekly offs.'); continue; }
     const policy = types.get(leaveCode.toUpperCase());
     if (!policy) { fail(`${leaveCode} is not an active leave type.`); continue; }
     row.leaveType = policy.name;
@@ -236,7 +243,7 @@ export async function importTemplate(viewer: Viewer, yearRaw: unknown, cycleRaw:
   const cycle = cycleRaw === undefined || cycleRaw === '' ? 'all' : String(cycleRaw);
   if (!(TEMPLATE_CYCLES as readonly string[]).includes(cycle)) throw badRequest('Choose All, CY or FY.');
   const list = await listBalances(viewer, yearRaw);
-  const types = list.types.filter((t) => t.isDebited);
+  const types = list.types.filter((t) => t.isDebited && !NOT_IMPORTED.has(t.code.toUpperCase()));
   const rows = list.rows.filter((r) => cycle === 'all' || r.basis === cycle)
     // As_On is filled with the date the balance was set as on (or the first day of the leave year when it never was),
     // so a template sent back unchanged changes nothing. A new balance typed in gets today's date or the date it is as on.
@@ -244,7 +251,8 @@ export async function importTemplate(viewer: Viewer, yearRaw: unknown, cycleRaw:
       const b = r.balances[t.id]!;
       const start = r.basis === 'FY' ? `${list.year}-04-01` : `${list.year}-01-01`;
       const asOn = b.asOf ?? start;
-      return [r.biometricId, r.basis === 'FY' ? cycleLabel(list.year, 'FY') : `CY ${list.year}`, t.code, b.total, `${asOn.slice(8, 10)}-${asOn.slice(5, 7)}-${asOn.slice(0, 4)}`];
+      return [r.biometricId, r.name, r.basis === 'FY' ? cycleLabel(list.year, 'FY') : `CY ${list.year}`, t.code, b.total, `${asOn.slice(8, 10)}-${asOn.slice(5, 7)}-${asOn.slice(0, 4)}`];
     }));
-  return { year: list.year, headers: [...IMPORT_HEADERS, AS_ON_HEADER], rows };
+  const [bio, ...rest] = IMPORT_HEADERS;
+  return { year: list.year, headers: [bio, NAME_HEADER, ...rest, AS_ON_HEADER], rows };
 }
