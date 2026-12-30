@@ -12,7 +12,11 @@ const TONES: Record<Stage, string> = {
   closed: 'bg-slate-100 text-slate-500 border-slate-300',
 };
 
-/** A project's stage as a coloured pill. */
+/**
+ * A project's stage as a coloured pill, always on one line (tables let cell text wrap anywhere; the inline style keeps
+ * the label whole).
+ */
 export const StageBadge: React.FC<{ stage: Stage; label: string }> = ({ stage, label }) => (
-  <span className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${TONES[stage] ?? TONES.proposed}`}>{label}</span>
+  <span style={{ whiteSpace: 'nowrap', overflowWrap: 'normal', wordBreak: 'keep-all' }}
+    className={`inline-flex items-center shrink-0 px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wide ${TONES[stage] ?? TONES.proposed}`}>{label}</span>
 );

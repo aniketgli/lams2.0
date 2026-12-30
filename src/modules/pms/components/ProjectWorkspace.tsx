@@ -47,7 +47,11 @@ export const ProjectWorkspace: React.FC<Props> = ({ project, canEdit, canChangeS
             <StageBadge stage={project.stage} label={project.stageLabel} />
           </div>
           <h2 className="text-base font-extrabold text-slate-900 mt-1">{project.title}</h2>
-          <p className="text-xs text-slate-500">PI: {project.pi ? `${project.pi.name} (B.I. ${project.pi.biometricId})` : project.piName ?? '—'}{project.fundingAgency ? ` · ${project.fundingAgency}` : ''}</p>
+          <p className="text-xs text-slate-500">
+            PI: {project.pi ? `${project.pi.name} (B.I. ${project.pi.biometricId})` : project.piName ?? '—'}
+            {!project.pi && project.piName && <span className="text-amber-700 font-semibold"> · not linked to an employee: choose the PI in Edit details</span>}
+            {project.fundingAgency ? ` · ${project.fundingAgency}` : ''}
+          </p>
         </div>
       </div>
       <TabStrip tabs={TABS} value={tab} onChange={setTab} />
