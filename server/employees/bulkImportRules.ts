@@ -6,7 +6,7 @@ import { AADHAAR_REQUIRED, asksBankDetails } from './identity';
 
 export const MAX_EMPLOYEE_IMPORT_ROWS = 300;
 
-export type ColumnKind = 'text' | 'date' | 'bool' | 'person' | 'lookup' | 'shift' | 'leaveGroup' | 'choice';
+export type ColumnKind = 'text' | 'date' | 'bool' | 'person' | 'lookup' | 'shift' | 'leaveGroup' | 'choice' | 'unit';
 
 export interface ImportColumn {
   header: string;
@@ -16,6 +16,8 @@ export interface ImportColumn {
   kind: ColumnKind;
   /** lookup type (salutation, gender, institute) or the fixed list of a choice. */
   lookup?: string;
+  /** For a 'unit' column: which master it reads (departments, projects, or both). */
+  units?: 'organizations' | 'projects' | 'both';
   choices?: readonly string[];
   hint: string;
 }
@@ -39,9 +41,9 @@ export function columnsFor(layout: FormLayout): ImportColumn[] {
     col('Date_of_Joining', 'joiningDate', true, 'date', 'DD-MM-YYYY'),
     col('Institute', 'institute', true, 'lookup', 'as in Master Settings', { lookup: 'institute' }),
   ];
-  if (rules.department === 'organizations') out.push(col('Department', 'department', true, 'text', 'department / cell name'));
-  if (rules.department === 'projects') out.push(col('Project', 'department', true, 'text', 'project name'));
-  if (rules.department === 'departmentOrProject') out.push(col('Department_or_Project', 'department', true, 'text', 'department or project name'));
+  if (rules.department === 'organizations') out.push(col('Department', 'department', true, 'unit', 'department / cell name', { units: 'organizations' }));
+  if (rules.department === 'projects') out.push(col('Project', 'department', true, 'unit', 'project code (WII-PRJ-0001) or project name', { units: 'projects' }));
+  if (rules.department === 'departmentOrProject') out.push(col('Department_or_Project', 'department', true, 'unit', 'department name, or project code / name', { units: 'both' }));
   if (rules.designation) out.push(col('Designation', 'designation', true, 'text', 'designation name'));
   if (rules.category) out.push(col('Cadre', 'employeeCategory', true, 'choice', CADRES.join(' / '), { choices: CADRES }));
   if (layout === 'permanent') out.push(col('Recruitment', 'permanentEmploymentType', true, 'choice', 'Direct / Deputation', { choices: RECRUITMENT_CATEGORIES }));
@@ -132,3 +134,41 @@ export function creationOrder(rows: ReadonlyArray<{ bi: string; managers: string
  */
 export const keyOf = (text: string) => text.trim().toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').trim();
 
+
+// ---------------------------------------------------------------------------
+// Department / project cells
+// ---------------------------------------------------------------------------
+
+/** For comparing names: lower case, every run of punctuation / spaces as one space ("Noa- Dehing" = "noa dehing"). */
+export const unitKey = (text: string) => text.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+export interface Unit { name: string; code?: string | null }
+export type UnitMatch = { name: string } | { problem: string };
+
+/** The shortest beginning of a name accepted for a project (a longer title cut short in a sheet). */
+export const UNIT_PREFIX_MIN = 20;
+
+/**
+ * Finds the department / project a cell means: its code (projects), its exact name (case, spaces and punctuation
+ * ignored), or, for a long title cut short in the sheet, the one active name that begins with the cell's text.
+ * Returns the master's own name (what is saved), or a message with the closest names.
+ */
+export function matchUnit(text: string, units: readonly Unit[], noun: string): UnitMatch {
+  const key = unitKey(text);
+  if (!key) return { problem: `${noun} is empty` };
+  const byCode = units.find((u) => u.code && unitKey(u.code) === key);
+  if (byCode) return { name: byCode.name };
+  const exact = units.filter((u) => unitKey(u.name) === key);
+  if (exact.length >= 1) return { name: exact[0].name };
+  if (key.length >= UNIT_PREFIX_MIN) {
+    const starts = units.filter((u) => unitKey(u.name).startsWith(key));
+    if (starts.length === 1) return { name: starts[0].name };
+    if (starts.length > 1) return { problem: `"${text}" is the beginning of ${starts.length} ${noun}s (${starts.slice(0, 2).map((u) => u.code ? `${u.code} ${u.name}` : u.name).join('; ')}); use the code or the full name` };
+  }
+  // Suggest the names sharing the most words with the cell.
+  const words = new Set(key.split(' ').filter((w) => w.length > 3));
+  const scored = units.map((u) => ({ u, n: unitKey(u.name).split(' ').filter((w) => words.has(w)).length })).filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n).slice(0, 2);
+  const hint = scored.length ? `; closest: ${scored.map((x) => (x.u.code ? `${x.u.code} (${x.u.name})` : x.u.name)).join('; ')}` : '';
+  return { problem: `"${text}" is not an active ${noun} in Master Settings${hint}` };
+}
