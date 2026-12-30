@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { columnsFor, creationOrder, parseDay, parseYesNo } from './bulkImportRules';
+import { columnsFor, creationOrder, matchUnit, parseDay, parseYesNo } from './bulkImportRules';
 
 describe('employee import', () => {
   test('columns follow the form of the employee type', () => {
@@ -62,5 +62,31 @@ describe('matching file values with the masters', () => {
     expect(keyOf('GEN - General  Shift')).toBe(keyOf('GEN - General Shift'));
     expect(keyOf('Permanent (CY)')).toBe('permanent (cy)');
     expect(keyOf('Mr')).not.toBe(keyOf('Mrs'));
+  });
+});
+
+describe('matchUnit: department / project cells of the employee import', () => {
+  const projects = [
+    { name: 'Conservation Plan for the Critically Endangered White Bellied Heron (Ardea insignis) and its habitats in the Lohit River and Noa- Dehing River Basins', code: 'WII-PRJ-0037' },
+    { name: 'Monitoring of Wildlife Overpasses and Underpasses on Samruddhi Expressway', code: 'WII-PRJ-0020' },
+    { name: 'Monitoring of Wildlife Overpasses and Underpasses on Samruddhi Expressway Phase II', code: 'WII-PRJ-0021' },
+    { name: 'Tiger Cell', code: 'WII-PRJ-0027' },
+  ];
+  test('takes the code, or the exact name with any case / spacing / punctuation', () => {
+    expect(matchUnit('wii-prj-0027', projects, 'project')).toEqual({ name: 'Tiger Cell' });
+    expect(matchUnit('  tiger   CELL ', projects, 'project')).toEqual({ name: 'Tiger Cell' });
+    expect(matchUnit('Monitoring of Wildlife Overpasses and Underpasses on Samruddhi Expressway', projects, 'project'))
+      .toEqual({ name: 'Monitoring of Wildlife Overpasses and Underpasses on Samruddhi Expressway' });
+  });
+  test('takes a long title cut short in the sheet when only one project begins with it, and saves the full name', () => {
+    expect(matchUnit('Conservation Plan for the Critically Endangered White Bellied Heron (Ardea insignis) and its habitat', projects, 'project'))
+      .toEqual({ name: projects[0].name });
+  });
+  test('refuses a beginning shared by two projects, a short text, and an unknown name (with the closest names)', () => {
+    const shared = matchUnit('Monitoring of Wildlife Overpasses and Underpasses on Samruddhi', projects, 'project');
+    expect('problem' in shared && /beginning of 2 projects/.test(shared.problem)).toBe(true);
+    expect('problem' in matchUnit('Tiger', projects, 'project')).toBe(true);
+    const unknown = matchUnit('White Bellied Heron conservation', projects, 'project');
+    expect('problem' in unknown && /closest: WII-PRJ-0037/.test(unknown.problem)).toBe(true);
   });
 });

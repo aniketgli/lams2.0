@@ -11,7 +11,7 @@ import { parseDelimited } from '../leave/balanceImport';
 import { defaultPasswordHash } from '../masters/accountSettings';
 import { CADRES, LAYOUT_RULES, RECRUITMENT_CATEGORIES, type FormLayout } from './fields';
 import { asksBankDetails } from './identity';
-import { MAX_EMPLOYEE_IMPORT_ROWS, columnsFor, creationOrder, keyOf, parseDay, parseYesNo, type ImportColumn } from './bulkImportRules';
+import { MAX_EMPLOYEE_IMPORT_ROWS, columnsFor, creationOrder, keyOf, matchUnit, parseDay, parseYesNo, type ImportColumn, type Unit } from './bulkImportRules';
 
 export { MAX_EMPLOYEE_IMPORT_ROWS } from './bulkImportRules';
 import { type EmployeeModule, assertTypeInModule, employeeTypeModules, layoutOfEmployeeType } from './references';
@@ -191,7 +191,10 @@ async function referenceMaps(q: Q) {
       group.set(keyOf(String(label)), String(g.code));
     }
   }
-  return { lookup, shift, group };
+  // Departments (organization units) and projects, for the Department / Project cells (matchUnit).
+  const organizations: Unit[] = (await rows(q, "SELECT name FROM organization_units WHERE UPPER(status) = 'ACTIVE'")).map((r) => ({ name: String(r.name) }));
+  const projects: Unit[] = (await rows(q, "SELECT name, code FROM projects WHERE UPPER(status) = 'ACTIVE'")).map((r) => ({ name: String(r.name), code: r.code ? String(r.code) : null }));
+  return { lookup, shift, group, organizations, projects };
 }
 
 /** The form body for one row, or the problems of its cells (by column header). */
@@ -234,6 +237,15 @@ async function bodyOf(q: Q, file: ParsedFile, cells: Record<string, string>, map
       case 'choice': {
         const value = c.choices!.find((x) => keyOf(x) === keyOf(text));
         if (!value) problems.push(`${c.header}: one of ${c.choices!.join(', ')}`); else body[c.key] = value;
+        break;
+      }
+      case 'unit': {
+        // A project by its code, its name, or the beginning of a long title cut short in the sheet; the master's full
+        // name is saved.
+        const units = c.units === 'organizations' ? maps.organizations : c.units === 'projects' ? maps.projects : [...maps.organizations, ...maps.projects];
+        const noun = c.units === 'organizations' ? 'department' : c.units === 'projects' ? 'project' : 'department or project';
+        const found = matchUnit(text, units, noun);
+        if ('problem' in found) problems.push(`${c.header}: ${found.problem}`); else body[c.key] = found.name;
         break;
       }
       case 'person': {
