@@ -3,6 +3,8 @@ name: Manual screenshots
 # real browser. Nothing here touches the live server or its database. Run by hand (Actions → Run workflow).
 on:
   workflow_dispatch:
+  push:
+    branches: ['docs/**']
 jobs:
   screenshots:
     runs-on: ubuntu-latest
