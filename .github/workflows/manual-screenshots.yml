@@ -1,0 +1,66 @@
+name: Manual screenshots
+# Screenshots for the user manuals (SOPs): a throw-away portal with invented demo data, each role signed in in a
+# real browser. Nothing here touches the live server or its database. Run by hand (Actions → Run workflow).
+on:
+  workflow_dispatch:
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:9
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: lams2_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/lams2_test
+      SECURITY_TEST_DB: '1'
+      NODE_ENV: production
+      SESSION_SECRET: ci-only-session-secret-0123456789abcdefghijklmnop
+      SETTINGS_ENCRYPTION_KEY: ci-only-settings-key-0123456789abcdefghijkl
+      LOGIN_CAPTCHA: 'off'
+      UPLOAD_DIR: /tmp/lams2-uploads
+      PORT: '3000'
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - name: Database structure and migrations
+        run: |
+          M="mysql -h127.0.0.1 -uroot -proot lams2_test"
+          $M < scripts/sql/fixtures/live_schema_2026-11-19.sql > /tmp/load.out 2>&1 || { cat /tmp/load.out; exit 1; }
+          for f in $(ls migrations/*.sql | sort | awk -F/ '$2 < "20261219"'); do
+            mysql -h127.0.0.1 -uroot -proot --force lams2_test < "$f" > /dev/null 2>&1 || true
+          done
+          $M < scripts/sql/ci/legacy_sample.sql
+          for f in $(ls migrations/*.sql | sort | awk -F/ '$2 >= "20261219"'); do
+            mysql -h127.0.0.1 -uroot -proot lams2_test < "$f" > /tmp/mig.out 2>&1 || { grep -v "Using a password" /tmp/mig.out; echo "FAILED: $f"; exit 1; }
+          done
+      - name: Accounts and demo data (invented names)
+        run: |
+          npx tsx scripts/security/seed.ts
+          mysql -h127.0.0.1 -uroot -proot --force lams2_test < scripts/manuals/demo_data.sql 2>&1 | grep -v "Using a password" || true
+          mysql -h127.0.0.1 -uroot -proot lams2_test -e "SELECT biometric_id, name FROM users ORDER BY biometric_id; SELECT code, name, stage FROM projects; SELECT COUNT(*) AS punches FROM Attendance;" 2>/dev/null
+      - name: Build and start the portal
+        run: |
+          mkdir -p /tmp/lams2-uploads && chmod 750 /tmp/lams2-uploads
+          bun run build
+          nohup node server.ts > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3000/api/health/ready && break; sleep 1; done
+      - name: Screenshots of every role
+        run: |
+          npm i --prefix /tmp/pw --no-audit --no-fund playwright-core@1 > /dev/null
+          PLAYWRIGHT_CORE=/tmp/pw/node_modules/playwright-core/index.mjs OUT_DIR=/tmp/shots bun scripts/manuals/capture.ts
+      - name: Server log
+        if: always()
+        run: tail -80 /tmp/server.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: manual-screenshots
+          path: /tmp/shots
