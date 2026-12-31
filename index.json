@@ -1,0 +1,618 @@
+[
+  {
+    "persona": "common",
+    "file": "common/00-login.png",
+    "note": "Sign-in page"
+  },
+  {
+    "persona": "common",
+    "file": "common/01-login-error.png",
+    "note": "Sign-in with a wrong password"
+  },
+  {
+    "persona": "common",
+    "file": "common/01-lobby.png",
+    "note": "Lobby after signing in",
+    "url": "/lobby"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/01-dashboard.png",
+    "note": "Dashboard",
+    "url": "/hrms/dashboard"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/02-attendance.png",
+    "note": "Attendance",
+    "url": "/hrms/attendance"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/03-manual-list.png",
+    "note": "Manual attendance list",
+    "url": "/hrms/manual-attendance"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/04-manual-apply.png",
+    "note": "Apply manual attendance form",
+    "url": "/hrms/manual-attendance"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/05-od-list.png",
+    "note": "Outdoor duty list",
+    "url": "/hrms/outdoor-duty"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/06-od-apply.png",
+    "note": "Apply OD form",
+    "url": "/hrms/outdoor-duty"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/07-leave-list.png",
+    "note": "Leave list",
+    "url": "/hrms/leave"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/08-leave-apply.png",
+    "note": "Apply leave form",
+    "url": "/hrms/leave"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/09-holidays.png",
+    "note": "Holiday calendar",
+    "url": "/hrms/holidays"
+  },
+  {
+    "persona": "hrms-user",
+    "file": "hrms-user/10-profile.png",
+    "note": "My profile",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-rm",
+    "file": "hrms-rm/01-dashboard.png",
+    "note": "Dashboard (Reporting Manager)",
+    "url": "/hrms/dashboard"
+  },
+  {
+    "persona": "hrms-rm",
+    "file": "hrms-rm/02-attendance.png",
+    "note": "Team attendance",
+    "url": "/hrms/attendance"
+  },
+  {
+    "persona": "hrms-rm",
+    "file": "hrms-rm/03-manual-list.png",
+    "note": "Manual attendance to approve",
+    "url": "/hrms/manual-attendance"
+  },
+  {
+    "persona": "hrms-rm",
+    "file": "hrms-rm/04-od-list.png",
+    "note": "OD to approve",
+    "url": "/hrms/outdoor-duty"
+  },
+  {
+    "persona": "hrms-rm",
+    "file": "hrms-rm/05-leave-list.png",
+    "note": "Leave to approve",
+    "url": "/hrms/leave"
+  },
+  {
+    "persona": "hrms-rm",
+    "file": "hrms-rm/06-profiles.png",
+    "note": "Team profiles",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-hod",
+    "file": "hrms-hod/01-dashboard.png",
+    "note": "Dashboard (HoD)",
+    "url": "/hrms/dashboard"
+  },
+  {
+    "persona": "hrms-hod",
+    "file": "hrms-hod/02-leave-list.png",
+    "note": "Leave forwarded to the HoD",
+    "url": "/hrms/leave"
+  },
+  {
+    "persona": "hrms-hod",
+    "file": "hrms-hod/03-manual-list.png",
+    "note": "Manual attendance (view)",
+    "url": "/hrms/manual-attendance"
+  },
+  {
+    "persona": "hrms-hod",
+    "file": "hrms-hod/04-attendance.png",
+    "note": "Attendance of the employees under the HoD",
+    "url": "/hrms/attendance"
+  },
+  {
+    "persona": "hrms-hod",
+    "file": "hrms-hod/05-profiles.png",
+    "note": "Profiles",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/01-dashboard.png",
+    "note": "Dashboard (Administrator)",
+    "url": "/hrms/dashboard"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/02-attendance.png",
+    "note": "Attendance of all employees",
+    "url": "/hrms/attendance"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/03-manual-list.png",
+    "note": "Manual attendance",
+    "url": "/hrms/manual-attendance"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/04-od-list.png",
+    "note": "Outdoor duty",
+    "url": "/hrms/outdoor-duty"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/05-leave-list.png",
+    "note": "Leave",
+    "url": "/hrms/leave"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/06-leave-balance.png",
+    "note": "Leave balance",
+    "url": "/hrms/leave-balance"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/07-leave-import.png",
+    "note": "Import leave quotas",
+    "url": "/hrms/leave-balance"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/08-holidays.png",
+    "note": "Holiday calendar",
+    "url": "/hrms/holidays"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/09-holiday-add.png",
+    "note": "Add holiday form",
+    "url": "/hrms/holidays"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/10-profiles.png",
+    "note": "Employee profiles",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/11-employee-new.png",
+    "note": "New employee form",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/12-employee-import.png",
+    "note": "Import employees",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/13-user-controls.png",
+    "note": "User controls",
+    "url": "/hrms/user-controls"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/14-role-matrix.png",
+    "note": "Role matrix of an employee",
+    "url": "/hrms/user-controls"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/15-mapping.png",
+    "note": "Employee mapping",
+    "url": "/hrms/employee-mapping"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/16-master.png",
+    "note": "Master settings",
+    "url": "/hrms/master-settings"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/17-reports.png",
+    "note": "Reports",
+    "url": "/hrms/reports"
+  },
+  {
+    "persona": "hrms-admin",
+    "file": "hrms-admin/18-report-add.png",
+    "note": "Add report schedule",
+    "url": "/hrms/reports"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/01-dashboard.png",
+    "note": "Dashboard (Auditor)",
+    "url": "/hrms/dashboard"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/02-attendance.png",
+    "note": "Attendance",
+    "url": "/hrms/attendance"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/03-leave-list.png",
+    "note": "Leave",
+    "url": "/hrms/leave"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/04-leave-balance.png",
+    "note": "Leave balance",
+    "url": "/hrms/leave-balance"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/05-profiles.png",
+    "note": "Profiles",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/06-user-controls.png",
+    "note": "User controls (read only)",
+    "url": "/hrms/user-controls"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/07-master.png",
+    "note": "Master settings (read only)",
+    "url": "/hrms/master-settings"
+  },
+  {
+    "persona": "hrms-audit",
+    "file": "hrms-audit/08-reports.png",
+    "note": "Reports",
+    "url": "/hrms/reports"
+  },
+  {
+    "persona": "hrms-lbm",
+    "file": "hrms-lbm/01-leave-balance.png",
+    "note": "Leave balance",
+    "url": "/hrms/leave-balance"
+  },
+  {
+    "persona": "hrms-lbm",
+    "file": "hrms-lbm/02-leave-import.png",
+    "note": "Import leave quotas",
+    "url": "/hrms/leave-balance"
+  },
+  {
+    "persona": "hrms-em",
+    "file": "hrms-em/01-profiles.png",
+    "note": "Employee profiles",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-em",
+    "file": "hrms-em/02-employee-new.png",
+    "note": "New employee form",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "hrms-em",
+    "file": "hrms-em/03-employee-import.png",
+    "note": "Import employees",
+    "url": "/hrms/profiles"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/01-dashboard.png",
+    "note": "PMS dashboard (Administrator)",
+    "url": "/pms/dashboard"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/02-projects.png",
+    "note": "Projects",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/03-project-new.png",
+    "note": "New project form",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/04-project-import.png",
+    "note": "Import projects",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/05-agencies.png",
+    "note": "Funding agencies",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/06-workspace-details.png",
+    "note": "A project: details & documents",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/07-workspace-employees.png",
+    "note": "A project: employees",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/08-workspace-funds.png",
+    "note": "A project: funds",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/09-workspace-activities.png",
+    "note": "A project: activities",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/10-employees.png",
+    "note": "PMS employees",
+    "url": "/pms/employees"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/11-employee-new.png",
+    "note": "New PMS employee form",
+    "url": "/pms/employees"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/12-leave-list.png",
+    "note": "PMS leave",
+    "url": "/pms/leave"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/13-attendance.png",
+    "note": "PMS attendance",
+    "url": "/pms/attendance"
+  },
+  {
+    "persona": "pms-admin",
+    "file": "pms-admin/14-master.png",
+    "note": "PMS master settings",
+    "url": "/pms/master-settings"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/01-projects.png",
+    "note": "My projects (PI)",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/02-workspace-details.png",
+    "note": "A project: details & documents",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/03-workspace-employees.png",
+    "note": "Project employees",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/04-add-employees.png",
+    "note": "Add employees to the project",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/05-workspace-funds.png",
+    "note": "Project funds",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/06-fund-add.png",
+    "note": "Add a budget head",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/07-workspace-activities.png",
+    "note": "Project activities",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/08-activity-add.png",
+    "note": "Add an activity",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-pi",
+    "file": "pms-pi/09-details-edit.png",
+    "note": "Edit project details (PI)",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-rm",
+    "file": "pms-rm/01-dashboard.png",
+    "note": "PMS dashboard (Reporting Manager)",
+    "url": "/pms/dashboard"
+  },
+  {
+    "persona": "pms-rm",
+    "file": "pms-rm/02-attendance.png",
+    "note": "Team attendance",
+    "url": "/pms/attendance"
+  },
+  {
+    "persona": "pms-rm",
+    "file": "pms-rm/03-manual-list.png",
+    "note": "Manual attendance to approve",
+    "url": "/pms/manual-attendance"
+  },
+  {
+    "persona": "pms-rm",
+    "file": "pms-rm/04-leave-list.png",
+    "note": "Leave to approve",
+    "url": "/pms/leave"
+  },
+  {
+    "persona": "pms-rm",
+    "file": "pms-rm/05-employees.png",
+    "note": "Team profiles",
+    "url": "/pms/employees"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/01-dashboard.png",
+    "note": "Dashboard",
+    "url": "/pms/dashboard"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/02-attendance.png",
+    "note": "Attendance",
+    "url": "/pms/attendance"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/03-manual-list.png",
+    "note": "Manual attendance list",
+    "url": "/pms/manual-attendance"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/04-manual-apply.png",
+    "note": "Apply manual attendance form",
+    "url": "/pms/manual-attendance"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/05-od-list.png",
+    "note": "Outdoor duty list",
+    "url": "/pms/outdoor-duty"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/06-od-apply.png",
+    "note": "Apply OD form",
+    "url": "/pms/outdoor-duty"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/07-leave-list.png",
+    "note": "Leave list",
+    "url": "/pms/leave"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/08-leave-apply.png",
+    "note": "Apply leave form",
+    "url": "/pms/leave"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/09-holidays.png",
+    "note": "Holiday calendar",
+    "url": "/pms/holidays"
+  },
+  {
+    "persona": "pms-user",
+    "file": "pms-user/10-profile.png",
+    "note": "My profile",
+    "url": "/pms/employees"
+  },
+  {
+    "persona": "pms-audit",
+    "file": "pms-audit/01-dashboard.png",
+    "note": "PMS dashboard (Auditor)",
+    "url": "/pms/dashboard"
+  },
+  {
+    "persona": "pms-audit",
+    "file": "pms-audit/02-projects.png",
+    "note": "Projects (read only)",
+    "url": "/pms/projects"
+  },
+  {
+    "persona": "pms-audit",
+    "file": "pms-audit/03-employees.png",
+    "note": "PMS employees",
+    "url": "/pms/employees"
+  },
+  {
+    "persona": "pms-audit",
+    "file": "pms-audit/04-leave-balance.png",
+    "note": "Leave balance",
+    "url": "/pms/leave-balance"
+  },
+  {
+    "persona": "pms-audit",
+    "file": "pms-audit/05-master.png",
+    "note": "PMS master settings (read only)",
+    "url": "/pms/master-settings"
+  },
+  {
+    "persona": "pms-lbm",
+    "file": "pms-lbm/01-leave-balance.png",
+    "note": "PMS leave balance",
+    "url": "/pms/leave-balance"
+  },
+  {
+    "persona": "pms-lbm",
+    "file": "pms-lbm/02-leave-import.png",
+    "note": "Import leave quotas",
+    "url": "/pms/leave-balance"
+  },
+  {
+    "persona": "pms-em",
+    "file": "pms-em/01-employees.png",
+    "note": "PMS employees",
+    "url": "/pms/employees"
+  },
+  {
+    "persona": "pms-em",
+    "file": "pms-em/02-employee-new.png",
+    "note": "New PMS employee form",
+    "url": "/pms/employees"
+  },
+  {
+    "persona": "pms-em",
+    "file": "pms-em/03-employee-import.png",
+    "note": "Import PMS employees",
+    "url": "/pms/employees"
+  }
+]
