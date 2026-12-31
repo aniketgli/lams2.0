@@ -21,9 +21,9 @@ UPDATE shifts SET name = 'General Shift', code = 'GEN' WHERE code = 'CIGEN';
 
 -- ---- People (the seeded test accounts get invented names, departments and designations) -------
 UPDATE users SET name = CASE biometric_id
-  WHEN '1001' THEN 'Rajesh Verma'    WHEN '1002' THEN 'Sunita Rawat'   WHEN '1003' THEN 'Dr. Arvind Negi'
-  WHEN '1004' THEN 'Amit Sharma'     WHEN '1005' THEN 'Kiran Thapa'    WHEN '1006' THEN 'Dr. Vikram Singh'
-  WHEN '1007' THEN 'Dr. Neha Pant'   WHEN '1008' THEN 'Meena Joshi'    WHEN '1011' THEN 'Pooja Bisht'
+  WHEN '1001' THEN 'Rajesh Verma'    WHEN '1002' THEN 'Sunita Rawat'   WHEN '1003' THEN 'Arvind Negi'
+  WHEN '1004' THEN 'Amit Sharma'     WHEN '1005' THEN 'Kiran Thapa'    WHEN '1006' THEN 'Vikram Singh'
+  WHEN '1007' THEN 'Neha Pant'   WHEN '1008' THEN 'Meena Joshi'    WHEN '1011' THEN 'Pooja Bisht'
   WHEN '2001' THEN 'Rohit Bhatt'     WHEN '2002' THEN 'Ananya Rao'     WHEN '2003' THEN 'Karan Mehta'
   ELSE name END
 WHERE biometric_id IN ('1001','1002','1003','1004','1005','1006','1007','1008','1011','2001','2002','2003');
@@ -76,8 +76,8 @@ INSERT IGNORE INTO projects (name, code, status, stage, category, pi_user_id, pi
 SELECT 'Status of Wetland Birds of the Upper Ganga Basin', 'WII-PRJ-0002', 'ACTIVE', 'ongoing', 'grant_in_aid', u.id, u.name, 6200000, '2026-01-01', '2027-12-31',
        (SELECT id FROM funding_agencies WHERE code = 'MoEFCC'), 'Department of Animal Ecology' FROM users u WHERE u.biometric_id = '1006';
 INSERT IGNORE INTO projects (name, code, status, stage, category, pi_name, start_date, end_date)
-VALUES ('Human-Elephant Conflict Mitigation Plan for the Shivalik Elephant Reserve', 'WII-PRJ-0003', 'ACTIVE', 'proposed', 'consultancy', 'Dr. Vikram Singh', NULL, NULL);
-UPDATE projects SET pi_user_id = (SELECT id FROM users WHERE biometric_id = '1006'), pi_name = 'Dr. Vikram Singh' WHERE code = 'WII-PRJ-0003';
+VALUES ('Human-Elephant Conflict Mitigation Plan for the Shivalik Elephant Reserve', 'WII-PRJ-0003', 'ACTIVE', 'proposed', 'consultancy', 'Vikram Singh', NULL, NULL);
+UPDATE projects SET pi_user_id = (SELECT id FROM users WHERE biometric_id = '1006'), pi_name = 'Vikram Singh' WHERE code = 'WII-PRJ-0003';
 INSERT IGNORE INTO projects (name, code, status, stage, category, pi_user_id, pi_name, sanctioned_amount, start_date, end_date, funding_agency_id, department)
 SELECT 'Snow Leopard Population Assessment in the Western Himalaya', 'WII-PRJ-0004', 'ACTIVE', 'extended', 'external', u.id, u.name, 9400000, '2023-07-01', '2027-06-30',
        (SELECT id FROM funding_agencies WHERE code = 'MoEFCC'), 'Department of Endangered Species Management' FROM users u WHERE u.biometric_id = '1006';
@@ -143,3 +143,7 @@ UPDATE outdoor_duty_requests SET user_id = (SELECT id FROM users WHERE biometric
        location = 'Rajaji National Park', purpose = 'Field survey with the camera-trap team',
        start_date = DATE_ADD(CURDATE(), INTERVAL 2 DAY), end_date = DATE_ADD(CURDATE(), INTERVAL 3 DAY), days_count = 2
  WHERE user_id = (SELECT id FROM users WHERE biometric_id = '2002');
+
+-- ---- Organization name shown in the side bar ---------------------------------------------------
+INSERT INTO organization_settings (id, org_name) VALUES ('default', 'Wildlife Institute of India')
+  ON DUPLICATE KEY UPDATE org_name = 'Wildlife Institute of India';

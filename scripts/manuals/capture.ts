@@ -204,6 +204,22 @@ async function main() {
         return `${a.status}/${b.status} ${b.status === 200 ? '' : await b.text()}`;
       }, { module: persona.module, role: persona.role });
       if (!r.startsWith('200/200')) { console.log(`FAIL  ${persona.id}: role ${persona.role} — ${r}`); problems += 1; }
+      // Also switch in the page itself, the way a user does (the role menu under the name, top right).
+      try {
+        await page.goto(`${BASE}/${persona.module}`); await settle(page);
+        const menu = page.getByRole('button', { name: /Open role menu/ }).first();
+        const label = await menu.getAttribute('aria-label', { timeout: 8000 });
+        if (!label?.includes(`, ${persona.role}.`)) {
+          await menu.click({ timeout: 8000 });
+          await page.getByRole('menuitemradio', { name: new RegExp(`^${persona.role}$`) }).first().click({ timeout: 8000 });
+          await settle(page, 1200);
+        }
+        const now = await page.getByRole('button', { name: /Open role menu/ }).first().getAttribute('aria-label');
+        console.log(`role  ${persona.id}: ${now}`);
+        if (!now?.includes(`, ${persona.role}.`)) { console.log(`FAIL  ${persona.id}: role in the page is not ${persona.role}`); problems += 1; }
+      } catch (e) {
+        console.log(`FAIL  ${persona.id}: role menu — ${(e as Error).message.split('\n')[0]}`); problems += 1;
+      }
     } else {
       await page.goto(`${BASE}/`); await settle(page);
     }
