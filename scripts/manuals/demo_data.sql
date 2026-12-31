@@ -78,7 +78,9 @@ SELECT 'Status of Wetland Birds of the Upper Ganga Basin', 'WII-PRJ-0002', 'ACTI
 INSERT IGNORE INTO projects (name, code, status, stage, category, pi_name, start_date, end_date)
 VALUES ('Human-Elephant Conflict Mitigation Plan for the Shivalik Elephant Reserve', 'WII-PRJ-0003', 'ACTIVE', 'proposed', 'consultancy', 'Dr. Vikram Singh', NULL, NULL);
 UPDATE projects SET pi_user_id = (SELECT id FROM users WHERE biometric_id = '1006'), pi_name = 'Dr. Vikram Singh' WHERE code = 'WII-PRJ-0003';
-UPDATE projects SET name = 'Snow Leopard Population Assessment', code = 'WII-PRJ-0004', stage = 'ongoing' WHERE code = 'TP';
+INSERT IGNORE INTO projects (name, code, status, stage, category, pi_user_id, pi_name, sanctioned_amount, start_date, end_date, funding_agency_id, department)
+SELECT 'Snow Leopard Population Assessment in the Western Himalaya', 'WII-PRJ-0004', 'ACTIVE', 'extended', 'external', u.id, u.name, 9400000, '2023-07-01', '2027-06-30',
+       (SELECT id FROM funding_agencies WHERE code = 'MoEFCC'), 'Department of Endangered Species Management' FROM users u WHERE u.biometric_id = '1006';
 INSERT IGNORE INTO employee_types (code, name, sort_order, form_layout) VALUES ('project', 'Project Staff', 30, 'researcher');
 UPDATE employee_types SET module = 'PMS' WHERE code IN ('project', 'contractual', 'msc');
 INSERT IGNORE INTO employee_profiles (biometric_id, suffix, project_name, designation_name, employment_type, joining_date, phone, institute, gender, reporting_manager_id, shift_id)

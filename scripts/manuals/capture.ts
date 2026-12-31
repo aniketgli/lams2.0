@@ -224,7 +224,7 @@ async function main() {
         if (shot.close) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
       } catch (e) {
         problems += 1;
-        console.log(`FAIL  ${file} — ${(e as Error).message.split('\n')[0]}`);
+        console.log(`FAIL  ${file} — ${(e as Error).message.split('\n').slice(0, 6).join(' / ')}`);
         await page.screenshot({ path: `${OUT}/${file.replace('.png', '-FAILED.png')}` }).catch(() => undefined);
       }
     }
